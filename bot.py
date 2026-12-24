@@ -452,6 +452,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"No meeting is due at {now:%Y-%m-%d %H:%M %Z}.")
             return 0
 
+        if force_join and meeting_name and not meeting_is_due(selected, config, now):
+            # A deliberate manual override starts a fresh attendance window now.
+            selected = {**selected, "start": now.strftime("%Y-%m-%d %H:%M")}
+
         if args.dry_run:
             print(json.dumps({
                 "meeting": selected["name"],
