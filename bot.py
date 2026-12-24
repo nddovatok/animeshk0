@@ -149,7 +149,10 @@ def meeting_is_due(meeting: dict, config: dict, now: datetime) -> bool:
         allowed_weekdays = {DAY_NAMES[str(day).lower()] for day in allowed_days}
         if local_now.weekday() not in allowed_weekdays:
             return False
-        start = meeting_start(meeting, timezone, local_now)
+        hour, minute = map(int, value.split(":"))
+        # Compare with today's occurrence only. Do not roll a recently missed
+        # meeting to tomorrow; the configured grace window is the sole late window.
+        start = local_now.replace(hour=hour, minute=minute, second=0, microsecond=0)
 
     lead = int(meeting.get("join_lead_min", defaults.get("join_lead_min", 5)))
     grace = int(meeting.get("join_grace_min", defaults.get("join_grace_min", 20)))
@@ -320,6 +323,10 @@ def join_and_stay(meeting: dict, config: dict, *, headless: bool = False) -> int
     print(f"Joining meeting {meeting['name']!r} as {display_name!r}; duration={duration} min.")
     # Do not print invite URLs: they can contain a meeting passcode.
 
+    timezone = ZoneInfo(config.get("timezone", "Europe/Kyiv"))
+    scheduled_start = meeting_start(meeting, timezone, datetime.now(timezone))
+    scheduled_end = scheduled_start + timedelta(minutes=duration)
+
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=headless, args=BROWSER_ARGS)
         context = browser.new_context(viewport={"width": 1280, "height": 900})
@@ -382,7 +389,10 @@ def join_and_stay(meeting: dict, config: dict, *, headless: bool = False) -> int
                 )
 
             print("Joined successfully; microphone muted and camera off.")
-            end_at = time.monotonic() + duration * 60
+            # Duration is anchored to the timetable (09:00–10:30), not to
+            # an early runner start (the workflow is scheduled for 08:55).
+            remaining_seconds = max(0, (scheduled_end - datetime.now(timezone)).total_seconds())
+            end_at = time.monotonic() + remaining_seconds
             while time.monotonic() < end_at:
                 state = meeting_state(page)
                 if state == "ended":
