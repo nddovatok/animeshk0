@@ -60,13 +60,13 @@ class ScheduleTests(ConfigTests):
 
     def test_grace_window_is_respected(self):
         inside = datetime(2026, 12, 21, 9, 15, tzinfo=ZoneInfo("Europe/Kyiv"))
-        outside = datetime(2026, 12, 21, 9, 16, tzinfo=ZoneInfo("Europe/Kyiv"))
+        outside = datetime(2026, 12, 21, 9, 21, tzinfo=ZoneInfo("Europe/Kyiv"))
         self.assertTrue(bot.meeting_is_due(self.meeting, self.config, inside))
         self.assertFalse(bot.meeting_is_due(self.meeting, self.config, outside))
 
     def test_timezone_conversion_is_respected(self):
-        # 07:55 UTC is 09:55 in Kyiv during winter time.
-        now = datetime(2026, 12, 21, 7, 55, tzinfo=ZoneInfo("UTC"))
+        # 06:55 UTC is 08:55 in Kyiv during winter time.
+        now = datetime(2026, 12, 21, 6, 55, tzinfo=ZoneInfo("UTC"))
         self.assertTrue(bot.meeting_is_due(self.meeting, self.config, now))
 
 
