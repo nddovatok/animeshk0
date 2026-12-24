@@ -50,6 +50,11 @@ class ConfigTests(unittest.TestCase):
 
 
 class ScheduleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.config = json.loads((ROOT / "meetings.example.json").read_text(encoding="utf-8"))
+        cls.meeting = cls.config["meetings"][0]
+
     def test_due_at_five_minutes_before_nine_on_monday(self):
         now = datetime(2026, 12, 21, 8, 55, tzinfo=ZoneInfo("Europe/Kyiv"))
         self.assertTrue(bot.meeting_is_due(self.meeting, self.config, now))
