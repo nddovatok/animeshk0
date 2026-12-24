@@ -49,13 +49,17 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(bot.decode_config(raw), self.config)
 
 
-class ScheduleTests(ConfigTests):
+class ScheduleTests(unittest.TestCase):
     def test_due_at_five_minutes_before_nine_on_monday(self):
         now = datetime(2026, 12, 21, 8, 55, tzinfo=ZoneInfo("Europe/Kyiv"))
         self.assertTrue(bot.meeting_is_due(self.meeting, self.config, now))
 
     def test_weekend_is_not_due(self):
         now = datetime(2026, 12, 26, 8, 55, tzinfo=ZoneInfo("Europe/Kyiv"))
+        self.assertFalse(bot.meeting_is_due(self.meeting, self.config, now))
+
+    def test_weekday_after_grace_is_not_due(self):
+        now = datetime(2026, 12, 21, 9, 21, tzinfo=ZoneInfo("Europe/Kyiv"))
         self.assertFalse(bot.meeting_is_due(self.meeting, self.config, now))
 
     def test_grace_window_is_respected(self):
@@ -70,7 +74,7 @@ class ScheduleTests(ConfigTests):
         self.assertTrue(bot.meeting_is_due(self.meeting, self.config, now))
 
 
-class UrlTests(ConfigTests):
+class UrlTests(unittest.TestCase):
     def test_invite_url_is_normalized(self):
         meeting = {"zoom_url": "https://zoom.us/j/1234567890?pwd=abcDEF_123"}
         self.assertEqual(
