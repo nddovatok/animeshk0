@@ -290,6 +290,11 @@ def meeting_state(page) -> str:
         "button[aria-label='Leave'], button[aria-label='離開'], button:has-text('Leave')"
     )):
         return "in_meeting"
+    if _visible(page.locator(
+        "button:has-text('No, Try Another Camera'), button:has-text('No, try another camera')"
+    )):
+        # Zoom may show this camera-confirmation dialog before its meeting toolbar.
+        return "camera_check"
     try:
         body = page.locator("body").inner_text(timeout=1000).lower()
     except Exception:
@@ -366,6 +371,10 @@ def join_and_stay(meeting: dict, config: dict, *, headless: bool = False) -> int
             while time.monotonic() < deadline:
                 time.sleep(3)
                 state = meeting_state(page)
+                if state == "camera_check":
+                    _click_text(page, ["Yes", "是"])
+                    time.sleep(2)
+                    state = meeting_state(page)
                 if state in ("in_meeting", "ended", "auth", "invalid"):
                     break
                 if state == "waiting":
