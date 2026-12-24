@@ -3,7 +3,9 @@
 This repository contains a small Playwright-based Zoom web-client attendee,
 scheduled through GitHub Actions. The default schedule is Monday–Friday:
 the runner starts at **08:55 Europe/Kyiv**, five minutes before the configured
-**09:00** meeting, and stays for **90 minutes** after joining. The bot tries
+**09:00** meeting, and leaves at **10:30** (90 minutes after the scheduled start).
+If a runner starts late, the remaining attendance window is shortened so the
+job still ends at the timetable's 10:30 end time. The bot tries
 to keep the microphone muted and camera off and verifies those controls
 before remaining in the meeting.
 
