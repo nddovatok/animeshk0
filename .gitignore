@@ -1,0 +1,10 @@
+# Never commit real meeting URLs, IDs, or passcodes.
+meetings.json
+meetings.yaml
+.env
+
+# Runtime and test output.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage

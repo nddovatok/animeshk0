@@ -1,0 +1,72 @@
+name: Zoom attendance
+
+on:
+  schedule:
+    # Start the runner 5 minutes before the 09:00 Kyiv meeting time.
+    - cron: "55 8 * * 1-5"
+      timezone: "Europe/Kyiv"
+  workflow_dispatch:
+    inputs:
+      meeting_name:
+        description: "Optional meeting name from ZOOM_MEETINGS_JSON"
+        required: false
+        type: string
+      force:
+        description: "Join the selected meeting immediately, bypassing its time window"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zoom-attendance
+  cancel-in-progress: false
+
+jobs:
+  attend:
+    runs-on: ubuntu-latest
+    # 90-minute attendance plus setup and teardown margin; prevents runaway jobs.
+    timeout-minutes: 100
+    steps:
+      - name: Check that the meeting secret exists
+        id: config
+        shell: bash
+        env:
+          ZOOM_MEETINGS_JSON: \${{ secrets.ZOOM_MEETINGS_JSON }}
+        run: |
+          if [ -z "$ZOOM_MEETINGS_JSON" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "ZOOM_MEETINGS_JSON is not set; skipping attendance."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out repository
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Chromium and system dependencies
+        if: steps.config.outputs.configured == 'true'
+        run: python -m playwright install --with-deps chromium
+
+      - name: Join the scheduled Zoom meeting
+        if: steps.config.outputs.configured == 'true'
+        env:
+          ZOOM_MEETINGS_JSON: \${{ secrets.ZOOM_MEETINGS_JSON }}
+          MEETING_NAME: \${{ inputs.meeting_name }}
+          FORCE_JOIN: \${{ inputs.force }}
+        run: xvfb-run -a python bot.py --run-due

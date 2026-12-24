@@ -1,0 +1,17 @@
+{
+  "timezone": "Europe/Kyiv",
+  "defaults": {
+    "display_name": "Artem Syniaiev",
+    "duration_min": 90,
+    "join_lead_min": 5,
+    "join_grace_min": 20,
+    "days": ["mon", "tue", "wed", "thu", "fri"]
+  },
+  "meetings": [
+    {
+      "name": "Будничная пара",
+      "zoom_url": "https://zoom.us/j/1234567890?pwd=REPLACE_ME",
+      "start": "09:00"
+    }
+  ]
+}
