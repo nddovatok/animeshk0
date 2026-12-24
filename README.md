@@ -77,10 +77,12 @@ overage may be billed; without billing enabled, additional Actions usage can
 be blocked after the allowance is exhausted. Check **Settings → Billing and
 licensing → Budgets and alerts** before enabling unattended runs.
 
-The job has a 100-minute timeout to prevent an individual run from hanging.
-This is a per-job safety limit, not a monthly spending cap. Making the repo
-public would make standard hosted-runner usage free, but this repository's
-visibility has intentionally not been changed.
+For a private repository, `ubuntu-latest` currently provides 2 vCPUs and
+8 GB RAM (not the 4 vCPUs / 16 GB available to standard public-repository
+runners). The job has a 100-minute timeout to prevent an individual run from
+hanging. This is a per-job safety limit, not a monthly spending cap. Making
+the repo public would make standard hosted-runner usage free, but this
+repository's visibility has intentionally not been changed.
 
 References:
 - [GitHub Actions scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
